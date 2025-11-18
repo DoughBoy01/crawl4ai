@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crawl4AI Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --dark-light: #374151;
+            --gray: #6b7280;
+            --light-gray: #f3f4f6;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: var(--dark);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: var(--dark);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .accordion {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .accordion-header {
+            padding: 1rem;
+            cursor: pointer;
+            background: var(--light-gray);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 6px;
+        }
+
+        .accordion-header:hover {
+            background: #e5e7eb;
+        }
+
+        .accordion-content {
+            padding: 1rem;
+            display: none;
+        }
+
+        .accordion-content.active {
+            display: block;
+        }
+
+        .job-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .job-item {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .job-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .job-url {
+            font-weight: 600;
+            color: var(--dark);
+            word-break: break-all;
+            flex: 1;
+            margin-right: 1rem;
+        }
+
+        .job-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-queued {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-running {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .job-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--light-gray);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .result-viewer {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--light-gray);
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-tab {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--gray);
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+        }
+
+        .result-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .result-content {
+            display: none;
+        }
+
+        .result-content.active {
+            display: block;
+        }
+
+        pre {
+            background: var(--dark);
+            color: #a5f3fc;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .collapsible-section {
+            margin-top: 1rem;
+        }
+
+        .section-toggle {
+            background: var(--light-gray);
+            border: none;
+            padding: 0.75rem;
+            width: 100%;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-toggle:hover {
+            background: #e5e7eb;
+        }
+
+        .section-content {
+            display: none;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🕷️ Crawl4AI Dashboard</h1>
+            <p>Simple web interface for powerful web crawling</p>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            <!-- Left Column: New Crawl -->
+            <div class="card">
+                <h2>New Crawl Job</h2>
+
+                <form id="crawlForm">
+                    <!-- URL Input -->
+                    <div class="form-group">
+                        <label for="url">Target URL *</label>
+                        <input type="url" id="url" name="url" placeholder="https://example.com" required>
+                    </div>
+
+                    <!-- Basic Options -->
+                    <div class="form-group">
+                        <label for="word_count_threshold">Minimum Word Count</label>
+                        <input type="number" id="word_count_threshold" name="word_count_threshold" value="50" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="css_selector">CSS Selector (optional)</label>
+                        <input type="text" id="css_selector" name="css_selector" placeholder=".main-content, article">
+                    </div>
+
+                    <!-- Checkboxes -->
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="generate_markdown" name="generate_markdown" checked>
+                        <label for="generate_markdown">Generate Markdown</label>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="use_pruning_filter" name="use_pruning_filter">
+                        <label for="use_pruning_filter">Remove Boilerplate Content</label>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="take_screenshot" name="take_screenshot">
+                        <label for="take_screenshot">Take Screenshot</label>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="scan_full_page" name="scan_full_page">
+                        <label for="scan_full_page">Scroll Full Page</label>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="collapsible-section">
+                        <button type="button" class="section-toggle" onclick="toggleSection('advanced')">
+                            ⚙️ Advanced Options
+                        </button>
+                        <div id="advanced" class="section-content">
+                            <div class="form-group">
+                                <label for="wait_for">Wait For CSS Selector</label>
+                                <input type="text" id="wait_for" name="wait_for" placeholder=".content-loaded">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="delay_before_return">Delay Before Extract (seconds)</label>
+                                <input type="number" id="delay_before_return" name="delay_before_return" value="0" min="0" step="0.1">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="js_code">JavaScript Code to Execute</label>
+                                <textarea id="js_code" name="js_code" placeholder="// JavaScript code here"></textarea>
+                            </div>
+
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="bypass_cache" name="bypass_cache">
+                                <label for="bypass_cache">Bypass Cache</label>
+                            </div>
+
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="exclude_external_links" name="exclude_external_links">
+                                <label for="exclude_external_links">Exclude External Links</label>
+                            </div>
+
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="exclude_external_images" name="exclude_external_images">
+                                <label for="exclude_external_images">Exclude External Images</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Browser Options -->
+                    <div class="collapsible-section">
+                        <button type="button" class="section-toggle" onclick="toggleSection('browser')">
+                            🌐 Browser Options
+                        </button>
+                        <div id="browser" class="section-content">
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="headless" name="headless" checked>
+                                <label for="headless">Headless Mode</label>
+                            </div>
+
+                            <div class="form-group checkbox-group">
+                                <input type="checkbox" id="enable_stealth" name="enable_stealth">
+                                <label for="enable_stealth">Enable Stealth (Anti-Bot)</label>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="user_agent">Custom User Agent</label>
+                                <input type="text" id="user_agent" name="user_agent" placeholder="Leave empty for default">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LLM Extraction -->
+                    <div class="collapsible-section">
+                        <button type="button" class="section-toggle" onclick="toggleSection('llm')">
+                            🤖 LLM Extraction (Optional)
+                        </button>
+                        <div id="llm" class="section-content">
+                            <div class="form-group">
+                                <label for="extraction_type">Extraction Type</label>
+                                <select id="extraction_type" name="extraction_type">
+                                    <option value="none">None</option>
+                                    <option value="llm">LLM-based</option>
+                                    <option value="css_json">CSS JSON Schema</option>
+                                </select>
+                            </div>
+
+                            <div id="llm_options" style="display: none;">
+                                <div class="form-group">
+                                    <label for="llm_provider">LLM Provider</label>
+                                    <select id="llm_provider" name="llm_provider">
+                                        <option value="">Select provider</option>
+                                        <option value="openai">OpenAI</option>
+                                        <option value="anthropic">Anthropic</option>
+                                        <option value="ollama">Ollama (Local)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="llm_api_token">API Token (if required)</label>
+                                    <input type="password" id="llm_api_token" name="llm_api_token">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="llm_model">Model Name</label>
+                                    <input type="text" id="llm_model" name="llm_model" placeholder="gpt-4, claude-3-opus, llama2">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="llm_instruction">Extraction Instruction</label>
+                                    <textarea id="llm_instruction" name="llm_instruction" placeholder="Extract product name, price, and description"></textarea>
+                                </div>
+                            </div>
+
+                            <div id="css_options" style="display: none;">
+                                <div class="form-group">
+                                    <label for="css_extraction_schema">CSS Extraction Schema (JSON)</label>
+                                    <textarea id="css_extraction_schema" name="css_extraction_schema" placeholder='{"title": ".product-title", "price": ".price"}'></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="formAlert"></div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        Start Crawl
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Jobs List -->
+            <div class="card">
+                <h2>Recent Jobs</h2>
+                <div class="job-list" id="jobsList">
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <p>No crawl jobs yet</p>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem;">Submit a URL to get started</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let jobs = [];
+        let selectedJobId = null;
+        let refreshInterval;
+
+        // Toggle collapsible sections
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            section.classList.toggle('active');
+        }
+
+        // Handle extraction type change
+        document.getElementById('extraction_type').addEventListener('change', function(e) {
+            const llmOptions = document.getElementById('llm_options');
+            const cssOptions = document.getElementById('css_options');
+
+            if (e.target.value === 'llm') {
+                llmOptions.style.display = 'block';
+                cssOptions.style.display = 'none';
+            } else if (e.target.value === 'css_json') {
+                llmOptions.style.display = 'none';
+                cssOptions.style.display = 'block';
+            } else {
+                llmOptions.style.display = 'none';
+                cssOptions.style.display = 'none';
+            }
+        });
+
+        // Show alert
+        function showAlert(message, type = 'error') {
+            const alert = document.getElementById('formAlert');
+            alert.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alert.innerHTML = '';
+            }, 5000);
+        }
+
+        // Handle form submission
+        document.getElementById('crawlForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Starting...';
+
+            try {
+                const formData = {
+                    url: document.getElementById('url').value,
+                    word_count_threshold: parseInt(document.getElementById('word_count_threshold').value) || 50,
+                    css_selector: document.getElementById('css_selector').value || null,
+                    generate_markdown: document.getElementById('generate_markdown').checked,
+                    use_pruning_filter: document.getElementById('use_pruning_filter').checked,
+                    take_screenshot: document.getElementById('take_screenshot').checked,
+                    scan_full_page: document.getElementById('scan_full_page').checked,
+                    wait_for: document.getElementById('wait_for').value || null,
+                    delay_before_return: parseFloat(document.getElementById('delay_before_return').value) || 0,
+                    js_code: document.getElementById('js_code').value || null,
+                    bypass_cache: document.getElementById('bypass_cache').checked,
+                    exclude_external_links: document.getElementById('exclude_external_links').checked,
+                    exclude_external_images: document.getElementById('exclude_external_images').checked,
+                    headless: document.getElementById('headless').checked,
+                    enable_stealth: document.getElementById('enable_stealth').checked,
+                    user_agent: document.getElementById('user_agent').value || null,
+                    extraction_type: document.getElementById('extraction_type').value,
+                };
+
+                // Add LLM options if applicable
+                if (formData.extraction_type === 'llm') {
+                    formData.llm_provider = document.getElementById('llm_provider').value || null;
+                    formData.llm_api_token = document.getElementById('llm_api_token').value || null;
+                    formData.llm_model = document.getElementById('llm_model').value || null;
+                    formData.llm_instruction = document.getElementById('llm_instruction').value || null;
+                }
+
+                // Add CSS schema if applicable
+                if (formData.extraction_type === 'css_json') {
+                    const schemaText = document.getElementById('css_extraction_schema').value;
+                    if (schemaText) {
+                        try {
+                            formData.css_extraction_schema = JSON.parse(schemaText);
+                        } catch (err) {
+                            throw new Error('Invalid JSON in CSS extraction schema');
+                        }
+                    }
+                }
+
+                const response = await fetch('/api/jobs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to create job');
+                }
+
+                const result = await response.json();
+                showAlert(`Job created successfully! ID: ${result.job_id}`, 'success');
+
+                // Reset form
+                document.getElementById('crawlForm').reset();
+
+                // Refresh jobs list
+                await refreshJobs();
+
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert(error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Start Crawl';
+            }
+        });
+
+        // Refresh jobs list
+        async function refreshJobs() {
+            try {
+                const response = await fetch('/api/jobs?limit=50');
+                if (!response.ok) throw new Error('Failed to fetch jobs');
+
+                jobs = await response.json();
+                renderJobs();
+            } catch (error) {
+                console.error('Error fetching jobs:', error);
+            }
+        }
+
+        // Render jobs list
+        function renderJobs() {
+            const jobsList = document.getElementById('jobsList');
+
+            if (jobs.length === 0) {
+                jobsList.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <p>No crawl jobs yet</p>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem;">Submit a URL to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            jobsList.innerHTML = jobs.map(job => `
+                <div class="job-item" id="job-${job.job_id}">
+                    <div class="job-header">
+                        <div class="job-url">${job.url}</div>
+                        <span class="job-status status-${job.status}">${job.status.toUpperCase()}</span>
+                    </div>
+                    <div class="job-meta">
+                        <span>ID: ${job.job_id.slice(0, 8)}</span>
+                        <span>Created: ${new Date(job.created_at).toLocaleTimeString()}</span>
+                        ${job.completed_at ? `<span>Completed: ${new Date(job.completed_at).toLocaleTimeString()}</span>` : ''}
+                    </div>
+                    ${job.status === 'running' ? `
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${job.progress}%"></div>
+                        </div>
+                    ` : ''}
+                    ${job.error ? `<div class="alert alert-error">${job.error}</div>` : ''}
+                    <div class="job-actions">
+                        ${job.status === 'completed' ? `
+                            <button class="btn btn-primary btn-small" onclick="viewResult('${job.job_id}')">
+                                View Result
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-danger btn-small" onclick="deleteJob('${job.job_id}')">
+                            Delete
+                        </button>
+                    </div>
+                    <div id="result-${job.job_id}"></div>
+                </div>
+            `).join('');
+        }
+
+        // View job result
+        async function viewResult(jobId) {
+            const resultDiv = document.getElementById(`result-${jobId}`);
+
+            // Toggle if already open
+            if (resultDiv.innerHTML) {
+                resultDiv.innerHTML = '';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/jobs/${jobId}/result`);
+                if (!response.ok) throw new Error('Failed to fetch result');
+
+                const result = await response.json();
+
+                let tabsHtml = '<div class="result-tabs">';
+                let contentHtml = '';
+
+                if (result.markdown) {
+                    tabsHtml += '<button class="result-tab active" onclick="switchTab(event, \'markdown-${jobId}\')">Markdown</button>';
+                    contentHtml += `<div id="markdown-${jobId}" class="result-content active"><pre>${escapeHtml(result.markdown)}</pre></div>`;
+                }
+
+                if (result.extracted_data) {
+                    tabsHtml += '<button class="result-tab" onclick="switchTab(event, \'extracted-${jobId}\')">Extracted Data</button>';
+                    contentHtml += `<div id="extracted-${jobId}" class="result-content"><pre>${escapeHtml(JSON.stringify(result.extracted_data, null, 2))}</pre></div>`;
+                }
+
+                if (result.links) {
+                    tabsHtml += '<button class="result-tab" onclick="switchTab(event, \'links-${jobId}\')">Links</button>';
+                    contentHtml += `<div id="links-${jobId}" class="result-content"><pre>${escapeHtml(JSON.stringify(result.links, null, 2))}</pre></div>`;
+                }
+
+                if (result.media) {
+                    tabsHtml += '<button class="result-tab" onclick="switchTab(event, \'media-${jobId}\')">Media</button>';
+                    contentHtml += `<div id="media-${jobId}" class="result-content"><pre>${escapeHtml(JSON.stringify(result.media, null, 2))}</pre></div>`;
+                }
+
+                if (result.html) {
+                    tabsHtml += '<button class="result-tab" onclick="switchTab(event, \'html-${jobId}\')">HTML</button>';
+                    contentHtml += `<div id="html-${jobId}" class="result-content"><pre>${escapeHtml(result.html.slice(0, 5000))}...</pre></div>`;
+                }
+
+                tabsHtml += '</div>';
+
+                resultDiv.innerHTML = `<div class="result-viewer">${tabsHtml}${contentHtml}</div>`;
+
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `<div class="alert alert-error">Failed to load result: ${error.message}</div>`;
+            }
+        }
+
+        // Switch result tabs
+        function switchTab(event, tabId) {
+            const jobId = tabId.split('-').pop();
+            const container = event.target.closest('.result-viewer');
+
+            // Deactivate all tabs and contents
+            container.querySelectorAll('.result-tab').forEach(tab => tab.classList.remove('active'));
+            container.querySelectorAll('.result-content').forEach(content => content.classList.remove('active'));
+
+            // Activate clicked tab and content
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Delete job
+        async function deleteJob(jobId) {
+            if (!confirm('Are you sure you want to delete this job?')) return;
+
+            try {
+                const response = await fetch(`/api/jobs/${jobId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) throw new Error('Failed to delete job');
+
+                await refreshJobs();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to delete job: ' + error.message);
+            }
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-refresh jobs
+        function startAutoRefresh() {
+            refreshInterval = setInterval(() => {
+                refreshJobs();
+            }, 3000); // Refresh every 3 seconds
+        }
+
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            refreshJobs();
+            startAutoRefresh();
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            stopAutoRefresh();
+        });
+    </script>
+</body>
+</html>
